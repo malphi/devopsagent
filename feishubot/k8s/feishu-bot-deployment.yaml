@@ -1,0 +1,56 @@
+---
+# ServiceAccount — 绑定 IRSA Role，让 Pod 拥有调用 DevOps Agent API 的权限
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: feishu-bot
+  namespace: test ### todo change
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::<ACCOUNT_ID>:role/feishu-bot-role
+---
+# Deployment — 长连接 Bot 进程，单副本常驻
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feishu-bot
+  namespace: test
+  labels:
+    app: feishu-bot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: feishu-bot
+  template:
+    metadata:
+      labels:
+        app: feishu-bot
+    spec:
+      serviceAccountName: feishu-bot
+      containers:
+        - name: feishu-bot
+          image: malphi/feishu-bot:latest
+          envFrom:
+            - secretRef:
+                name: feishu-bot   # FEISHU_APP_ID, FEISHU_APP_SECRET, DEVOPS_AGENT_SPACE_ID
+          env:
+            - name: AWS_REGION
+              value: "<REGION>" # todo change
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          # 长连接进程无 HTTP 端口，用进程存活探针
+          livenessProbe:
+            exec:
+              command: ["python3", "-c", "import os,signal;[os.kill(int(p),0) for p in os.listdir('/proc') if p.isdigit() and 'app.py' in open(f'/proc/{p}/cmdline','rb').read().decode(errors='ignore')][:1] or exit(1)"]
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+      restartPolicy: Always

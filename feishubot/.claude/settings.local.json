@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(aws sts *)",
+      "Bash(aws configure *)",
+      "Bash(aws ec2 describe-vpcs *)",
+      "Bash(aws ec2 describe-subnets *)",
+      "Bash(aws ec2 describe-images *)",
+      "Bash(aws secretsmanager *)",
+      "Bash(aws iam *)",
+      "Bash(aws ec2 describe-key-pairs *)",
+      "Bash(python3 -c \"import sys,json; d=json.loads\\(sys.stdin.read\\(\\)\\); print\\('Keys:', list\\(d.keys\\(\\)\\)\\)\")",
+      "Bash(aws ec2 create-security-group *)",
+      "Bash(gzip -c /tmp/feishu-bot-userdata.sh)",
+      "Bash(gzip -k -f /tmp/feishu-bot-userdata.sh)",
+      "Bash(gunzip -c /tmp/feishu-bot-userdata.sh.gz)",
+      "Bash(aws ec2 *)",
+      "Bash(aws ssm describe-instance-information *)",
+      "Bash(aws ssm *)",
+      "Bash(aws eks *)",
+      "Bash(kubectl get *)",
+      "Bash(kubectl delete *)",
+      "Bash(aws codecommit create-repository *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git config *)"
+    ]
+  }
+}
